@@ -1,0 +1,76 @@
+{
+ "r2_estructural": 0.7593759811105041,
+ "ruido_compartido": {
+  "misma_mitad": 0.672454127016056,
+  "cruzada": 0.5656015379569548,
+  "inflacion": 0.10685258905910122,
+  "r2_corregido": 0.6525233920514029,
+  "comunas": 314
+ },
+ "convergencia_knn": 0.8228187784139014,
+ "convergencia_variantes": {
+  "las 6 de este modulo": 0.8228187784139014,
+  "solo las 4 QUE YA USA el comparador": 0.8999696623897895,
+  "solo las 2 que el comparador NO usa": 0.6098578831693173
+ },
+ "fiabilidad": {
+  "crudo": 0.8730818176699497,
+  "ajustado": 0.47254566308138946,
+  "n_significativas": 66
+ },
+ "paradoja": {
+  "crudo_r": -0.15888959583104995,
+  "crudo_p": 0.004768765444371348,
+  "ajustado_r": 0.09230622568466884,
+  "ajustado_p": 0.10254591151382172
+ },
+ "formas": {
+  "r2_oof": {
+   "lineal": 0.7444809073812254,
+   "cuadratico": 0.7442421992933523,
+   "bosque aleatorio": 0.7296331398088929
+  },
+  "mejor": "lineal",
+  "cuartil_exacto": 0.5955414012738853,
+  "cuartil_cercano": 0.9394904458598726,
+  "coinc_top15": 10,
+  "coinc_bot15": 8
+ },
+ "n_robustas": 57,
+ "n_significativas": 66,
+ "n_forma_estable": 187,
+ "estructurales": {
+  "tasa_pobreza": "Tasa de pobreza por ingresos de la comuna",
+  "pct_rural": "Proporción de población rural",
+  "escolaridad_masc": "Escolaridad de los hombres de 25 o más",
+  "ingreso_mediano_masc": "Ingreso laboral mediano de los hombres",
+  "ocupacion_masc": "Tasa de ocupación masculina 15-64",
+  "log_poblacion": "Tamaño poblacional (log)"
+ },
+ "correlaciones": {
+  "tasa_pobreza": {
+   "crudo": -0.6690370765914526,
+   "ajustado": 3.215044203086492e-11
+  },
+  "pct_rural": {
+   "crudo": -0.6443396198082751,
+   "ajustado": 6.106246064341292e-11
+  },
+  "escolaridad_masc": {
+   "crudo": 0.8271194445230698,
+   "ajustado": -1.7985765654593422e-11
+  },
+  "ingreso_mediano_masc": {
+   "crudo": 0.564109504128567,
+   "ajustado": -5.54777196404288e-11
+  },
+  "ocupacion_masc": {
+   "crudo": 0.3037533721356842,
+   "ajustado": -9.904299602681021e-13
+  },
+  "log_poblacion": {
+   "crudo": 0.5792130374671096,
+   "ajustado": -2.9161360826091e-11
+  }
+ }
+}

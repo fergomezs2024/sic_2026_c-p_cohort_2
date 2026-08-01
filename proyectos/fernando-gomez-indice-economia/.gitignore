@@ -1,0 +1,7 @@
+# Bases originales: mas de 1,5 GB, se recuperan con src/download_datos.py
+data/raw/
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/

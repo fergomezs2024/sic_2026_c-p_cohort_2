@@ -1,0 +1,4 @@
+﻿modelo,boosting,logistica
+M1 individuales,0.8008,0.7349
+M2 individuales + territorio exogeno,0.8053,0.7369
+M3 individuales + IAEM (CON FUGA),0.8056,0.7399

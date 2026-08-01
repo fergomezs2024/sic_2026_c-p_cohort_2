@@ -1,0 +1,19 @@
+pandas>=2.2
+numpy>=2.0
+scikit-learn>=1.5
+scipy>=1.13
+matplotlib>=3.9
+seaborn>=0.13
+openpyxl>=3.1
+requests>=2.32
+statsmodels>=0.14
+
+# App interactiva (app.py)
+streamlit>=1.36
+plotly>=5.22
+
+# Verificacion del pipeline (tests/)
+pytest>=8.0
+
+# Para abrir notebooks/IAEM_presentacion.ipynb
+jupyter>=1.0

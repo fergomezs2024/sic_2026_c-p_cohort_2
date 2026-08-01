@@ -1,0 +1,1679 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IAEM · Índice de Autonomía Económica de las Mujeres — Comunas de Chile</title>
+<style>
+/* ---------------------------------------------------------------------------
+   Paleta: azul secuencial para magnitud (los tramos del índice son una escala
+   ordenada, no categorías), gris neutro para lo recesivo, y el par rojo/verde
+   reservado para el signo de la brecha. Los valores oscuros no son un flip
+   automático: son pasos elegidos contra la superficie oscura.
+   --------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --surface:   #fcfcfb;
+  --plane:     #f9f9f7;
+  --ink:       #0b0b0b;
+  --ink-2:     #52514e;
+  --muted:     #898781;
+  --grid:      #e1e0d9;
+  --axis:      #c3c2b7;
+  --border:    rgba(11,11,11,0.10);
+  --q1: #86b6ef;  --q2: #5598e7;  --q3: #2a78d6;  --q4: #184f95;
+  --accent:    #2a78d6;
+  --accent-2:  #eb6834;
+  /* Par divergente para el signo de la brecha. Es azul/rojo y no verde/rojo a
+     propósito: verde contra rojo mide ΔE 4,1 en deuteranopía, o sea que el
+     8% de los hombres no distinguiría "rinde más" de "rinde menos". Azul
+     contra rojo mide 23,8 en el mismo test. */
+  --pos:       #2a78d6;
+  --neg:       #d03b3b;
+  --good:      #0ca30c;
+  --bad:       #d03b3b;
+  --warn:      #fab219;
+  --shadow: 0 1px 2px rgba(11,11,11,.05), 0 4px 14px rgba(11,11,11,.045);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #1a1a19; --plane: #0d0d0d; --ink: #ffffff; --ink-2: #c3c2b7;
+    --muted: #898781; --grid: #2c2c2a; --axis: #383835;
+    --border: rgba(255,255,255,0.10);
+    --q1: #1c5cab; --q2: #2a78d6; --q3: #5598e7; --q4: #9ec5f4;
+    --accent: #3987e5; --accent-2: #d95926;
+    --pos: #3987e5; --neg: #e66767; --bad: #e66767;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1a1a19; --plane: #0d0d0d; --ink: #ffffff; --ink-2: #c3c2b7;
+  --muted: #898781; --grid: #2c2c2a; --axis: #383835;
+  --border: rgba(255,255,255,0.10);
+  --q1: #1c5cab; --q2: #2a78d6; --q3: #5598e7; --q4: #9ec5f4;
+  --accent: #3987e5; --accent-2: #d95926;
+  --pos: #3987e5; --neg: #e66767; --bad: #e66767;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--plane); color: var(--ink);
+  font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 80px; }
+
+/* --- Encabezado --- */
+header { padding: 56px 0 28px; }
+h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 0 0 6px; letter-spacing: -.02em; }
+.sub { color: var(--ink-2); font-size: clamp(15px, 2vw, 18px); max-width: 62ch; margin: 0; }
+.kicker { font-size: 12px; font-weight: 650; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+
+/* --- Aviso de lectura --- */
+.aviso {
+  border-left: 3px solid var(--accent); background: var(--surface);
+  padding: 16px 20px; border-radius: 0 10px 10px 0; margin: 26px 0 0;
+  box-shadow: var(--shadow); font-size: 14.5px; color: var(--ink-2);
+}
+.aviso strong { color: var(--ink); }
+
+/* --- Fichas de cifra --- */
+.kpis { display: grid; gap: 14px; margin: 34px 0 0;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.kpi { background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+.kpi .v { font-size: 30px; font-weight: 660; letter-spacing: -.02em; line-height: 1.1; }
+.kpi .l { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+.kpi .n { font-size: 12px; color: var(--ink-2); margin-top: 8px;
+  padding-top: 8px; border-top: 1px solid var(--border); }
+
+/* --- Secciones --- */
+section { margin: 56px 0 0; scroll-margin-top: 20px; }
+.sec-head { margin-bottom: 20px; }
+h2 { font-size: clamp(21px, 3vw, 27px); margin: 0 0 8px; letter-spacing: -.015em; }
+h3 { font-size: 16.5px; margin: 0 0 4px; }
+.lead { color: var(--ink-2); max-width: 72ch; margin: 0; font-size: 15px; }
+
+.card { background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 22px; box-shadow: var(--shadow); margin-top: 18px; }
+.card-head { display: flex; flex-wrap: wrap; gap: 12px;
+  align-items: flex-start; justify-content: space-between; margin-bottom: 4px; }
+.card-note { font-size: 13.5px; color: var(--ink-2); margin: 6px 0 14px; max-width: 78ch; }
+.grid-2 { display: grid; gap: 18px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+/* Sin esto, el min-width del SVG ensancha la columna del grid y empuja la
+   página entera a scroll horizontal: los items de grid traen min-width:auto,
+   que se resuelve al tamaño del contenido. Con min-width:0 la columna puede
+   encogerse y el desborde queda dentro de .chart-scroll, que es su lugar. */
+.grid-2 > * { min-width: 0; }
+.grid-2 svg.chart { min-width: 420px; }
+
+/* --- Controles --- */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button.ctl, .toggle {
+  font: inherit; font-size: 13px; padding: 6px 13px; border-radius: 999px;
+  border: 1px solid var(--border); background: transparent; color: var(--ink-2);
+  cursor: pointer; transition: .13s;
+}
+button.ctl:hover, .toggle:hover { background: var(--grid); color: var(--ink); }
+button.ctl[aria-pressed="true"] {
+  background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 560;
+}
+input[type=search] {
+  font: inherit; font-size: 14px; padding: 10px 14px; width: 100%;
+  border-radius: 10px; border: 1px solid var(--border);
+  background: var(--plane); color: var(--ink);
+}
+input[type=search]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* --- Gráficos --- */
+.chart-scroll { overflow-x: auto; overflow-y: hidden; }
+.chart-scroll.tall { overflow-y: auto; max-height: 560px; }
+svg.chart { display: block; width: 100%; min-width: 620px; height: auto; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.tick { font-size: 11px; fill: var(--muted); }
+.lbl { font-size: 12px; fill: var(--ink-2); }
+.val { font-size: 11.5px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.axis-title { font-size: 12px; fill: var(--muted); }
+
+/* --- Leyenda --- */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 0;
+  font-size: 12.5px; color: var(--ink-2); }
+.legend i { width: 11px; height: 11px; border-radius: 3px;
+  display: inline-block; margin-right: 6px; vertical-align: -1px; }
+
+/* --- Tooltip --- */
+#tip {
+  position: fixed; pointer-events: none; opacity: 0; z-index: 50;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 9px; padding: 9px 12px; font-size: 12.5px; line-height: 1.5;
+  box-shadow: 0 4px 20px rgba(0,0,0,.16); max-width: 260px;
+  transition: opacity .1s; color: var(--ink);
+}
+#tip b { display: block; font-size: 13px; margin-bottom: 3px; }
+#tip .r { color: var(--ink-2); }
+
+/* --- Tablas --- */
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 12px; color: var(--muted); font-weight: 600;
+  text-transform: uppercase; letter-spacing: .04em; }
+td { font-variant-numeric: tabular-nums; }
+tbody tr:hover { background: var(--plane); }
+.tabla-vista { display: none; margin-top: 12px; }
+.tabla-vista.on { display: block; }
+.table-scroll { overflow-x: auto; }
+
+/* --- Ficha de comuna --- */
+.ficha-grid { display: grid; gap: 16px; grid-template-columns: 1fr; margin-top: 18px; }
+@media (min-width: 760px) { .ficha-grid { grid-template-columns: 1fr 1fr; } }
+.stat-row { display: flex; justify-content: space-between; gap: 12px;
+  padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.stat-row:last-child { border-bottom: 0; }
+.stat-row .k { color: var(--ink-2); }
+.stat-row .v { font-weight: 580; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 580; }
+.pill.good { background: color-mix(in srgb, var(--pos) 15%, transparent); color: var(--pos); }
+.pill.bad  { background: color-mix(in srgb, var(--neg) 15%, transparent); color: var(--neg); }
+.pill.warn { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--ink-2); }
+.pill.neu  { background: var(--grid); color: var(--ink-2); }
+
+/* --- Notas y advertencias --- */
+.warnbox { display: flex; gap: 11px; align-items: flex-start;
+  background: color-mix(in srgb, var(--warn) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--border));
+  border-radius: 10px; padding: 13px 16px; font-size: 13.5px;
+  color: var(--ink-2); margin-top: 14px; }
+.warnbox .ic { flex: none; font-size: 15px; line-height: 1.4; }
+.warnbox b { color: var(--ink); }
+
+ul.notas { margin: 14px 0 0; padding-left: 20px; color: var(--ink-2); font-size: 14px; }
+ul.notas li { margin-bottom: 9px; }
+ul.notas b { color: var(--ink); }
+
+footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
+  color: var(--muted); font-size: 13px; }
+
+/* --- Barra de navegación --- */
+nav.top { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--plane) 88%, transparent);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+nav.top .inner { max-width: 1180px; margin: 0 auto; padding: 10px 20px;
+  display: flex; gap: 6px; align-items: center; overflow-x: auto; }
+nav.top a { color: var(--ink-2); text-decoration: none; font-size: 13px;
+  padding: 6px 11px; border-radius: 8px; white-space: nowrap; }
+nav.top a:hover { background: var(--grid); color: var(--ink); }
+nav.top .spacer { flex: 1 1 auto; }
+
+@media print { nav.top, #tip { display: none; } .chart-scroll.tall { max-height: none; } }
+</style>
+</head>
+<body>
+<div id="tip" role="status" aria-live="polite"></div>
+
+<nav class="top"><div class="inner">
+  <a href="#indice">Índice</a>
+  <a href="#ajustado">Qué mide</a>
+  <a href="#paradoja">Paradoja</a>
+  <a href="#modelo">Composición</a>
+  <a href="#comparador">Comparador</a>
+  <a href="#tipologias">Tipologías</a>
+  <a href="#limites">Límites</a>
+  <span class="spacer"></span>
+  <button class="toggle" id="tema" title="Cambiar tema">◐ Tema</button>
+</div></nav>
+
+<div class="wrap">
+
+<header>
+  <p class="kicker">CASEN 2024 · 314 comunas · Chile</p>
+  <h1>Índice de Autonomía Económica de las Mujeres</h1>
+  <p class="sub">Cuánta autonomía económica alcanzan las mujeres en cada comuna del país,
+     qué tan segura es esa cifra, y qué se puede y no se puede concluir de ella.</p>
+
+  <div class="aviso">
+    <strong>Cómo leer este panel.</strong> Cada estimación comunal viene de una muestra
+    de entre 100 y 8.402 personas, así que ninguna es exacta. Todo lo que se muestra
+    acá lleva su intervalo de confianza. La conclusión práctica es que
+    <strong>el índice separa los extremos y no ordena el medio</strong>: sirve para
+    decir que una comuna está entre las de menor autonomía del país, no para decir
+    en qué puesto ni en qué cuartil está.
+    <br><br>
+    La razón es aritmética. Para afirmar que dos comunas difieren hacen falta
+    <b><span id="a-dmd"></span> puntos</b> de diferencia, y la mitad central del país
+    entera cabe en una banda más angosta que eso. Por eso cada comuna se rotula por lo
+    único que su intervalo permite afirmar —bajo la mediana nacional, sobre ella, o
+    indistinguible de ella— y la categoría más grande, con
+    <b><span id="a-medio"></span> de <span id="a-tot"></span> comunas</b>, es
+    justamente la que dice que no se sabe.
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<!-- ===================== 1. EL ÍNDICE ===================== -->
+<section id="indice">
+  <div class="sec-head">
+    <h2>El índice y su margen de error</h2>
+    <p class="lead">El IAEM promedia tres dimensiones normalizadas de 0 a 100:
+      participación laboral femenina (15–64), mujeres de 15+ con ingreso autónomo propio,
+      y años de escolaridad de las mujeres de 25+. Cada barra horizontal es el intervalo
+      de confianza del 95% de esa comuna.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Ranking con intervalos de confianza</h3>
+        <p class="card-note" id="nota-ranking"></p>
+      </div>
+      <div class="controls">
+        <button class="ctl" data-vista="top" aria-pressed="true">20 más altas</button>
+        <button class="ctl" data-vista="bottom" aria-pressed="false">20 más bajas</button>
+        <button class="ctl" data-vista="todas" aria-pressed="false">Las 314</button>
+        <button class="toggle" data-tabla="tabla-ranking">Ver tabla</button>
+      </div>
+    </div>
+    <div class="chart-scroll" id="wrap-ranking"><svg class="chart" id="c-ranking"></svg></div>
+    <div class="legend" id="leg-tramos"></div>
+    <div class="tabla-vista" id="tabla-ranking"><div class="table-scroll"></div></div>
+    <div class="warnbox">
+      <span class="ic" aria-hidden="true">⚠</span>
+      <div><b>Los intervalos se solapan casi siempre.</b> De los
+      <span id="pares-tot"></span> pares consecutivos del ranking,
+      <span id="pares-dist"></span>. Decir
+      "puesto 314 de 314" describe el orden de una tabla, no una posición real del país.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Distribución del índice y precisión de cada estimación</h3>
+        <p class="card-note">Cada punto es una comuna. El eje vertical es el error estándar:
+          más arriba, menos confiable. Las comunas menos precisas son las de muestra femenina
+          más pequeña, y están repartidas por todo el rango del índice.</p>
+      </div>
+    </div>
+    <div class="chart-scroll"><svg class="chart" id="c-precision"></svg></div>
+    <div class="legend" id="leg-precision"></div>
+  </div>
+</section>
+
+<!-- ===================== 1c. QUÉ MIDE EL ÍNDICE ===================== -->
+<section id="ajustado">
+  <div class="sec-head">
+    <h2>¿Qué mide realmente el índice?</h2>
+    <p class="lead">Hay una pregunta incómoda que conviene hacerse antes de que la haga
+      otro: si se regresa el IAEM contra variables que <strong>no miden a ninguna mujer</strong>
+      —tasa de pobreza, ruralidad, escolaridad e ingreso de los hombres, ocupación masculina
+      y tamaño poblacional— ¿cuánto del índice queda explicado?</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>El diagnóstico</h3>
+        <p class="card-note">Correlación de cada condición estructural con el índice, antes
+          y después de descontarlas. Ninguna de estas variables mide a una mujer.</p>
+      </div>
+      <div class="controls"><button class="toggle" data-tabla="tabla-ajuste">Ver tabla</button></div>
+    </div>
+    <div class="chart-scroll"><svg class="chart" id="c-ajuste"></svg></div>
+    <div class="legend">
+      <span><i style="background:var(--accent-2)"></i>IAEM crudo</span>
+      <span><i style="background:var(--accent)"></i>IAEM ajustado</span>
+    </div>
+    <div class="tabla-vista" id="tabla-ajuste"><div class="table-scroll"></div></div>
+    <div class="warnbox">
+      <span class="ic" aria-hidden="true">⚠</span>
+      <div><b>Alrededor de dos tercios de lo que ordena el IAEM lo explica el nivel de
+      desarrollo de la comuna.</b> Ñuñoa no encabeza el ranking por lo que hace con sus
+      mujeres: lo encabeza porque es Ñuñoa. El índice responde bien <i>dónde viven mejor las
+      mujeres</i>, que es una pregunta legítima, pero distinta de la que dice responder.
+      <br><br>
+      La cifra bruta es R² = <span id="r2-estr"></span>, pero hay que corregirla antes de
+      citarla: el índice y sus controles se estiman de las <b>mismas personas</b>, así que
+      comparten ruido de muestreo. Una comuna que por azar encuestó hogares más educados sube
+      a la vez su escolaridad femenina (que entra al índice) y la masculina (que es control).
+      Medido partiendo la muestra en dos mitades independientes, ese ruido compartido infla el
+      R² en <span id="inflacion"></span>. <b>El número honesto es
+      <span id="r2-corr"></span>.</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>El índice ajustado: autonomía por sobre lo que el territorio predice</h3>
+        <p class="card-note">Se conserva el residuo de esa regresión. Sobre la línea, la comuna
+          logra más autonomía femenina de la que su nivel de desarrollo haría esperar; bajo la
+          línea, menos. El color es la tasa de pobreza comunal, con la que el ajustado ya no
+          guarda ninguna relación.</p>
+      </div>
+    </div>
+    <div class="chart-scroll"><svg class="chart" id="c-crudo-ajustado"></svg></div>
+    <div class="legend" id="leg-ajustado"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Coincidencia con el comparador, y qué parte de ella es trivial</h3>
+      <p class="card-note">El comparador de la sección siguiente hace un ajuste parecido por
+        otro camino: compara cada comuna con sus 10 vecinas más parecidas (k-NN), sin regresión
+        ni forma funcional. Coinciden en r = 0,82 — pero eso no es validación independiente,
+        y conviene decirlo.</p>
+      <div class="chart-scroll"><svg class="chart" id="c-convergencia"></svg></div>
+      <div class="legend"><span style="color:var(--muted)">Cada punto es una comuna.
+        Los dos métodos comparten 4 de 6 variables de entrada.</span></div>
+      <div class="warnbox">
+        <span class="ic" aria-hidden="true">⚠</span>
+        <div><b>Cuatro de las seis variables de este ajuste son exactamente las cuatro que
+        usa el comparador.</b> Con el mismo espacio de entrada, coincidir es en buena medida
+        aritmética: ajustando <em>solo</em> con esas cuatro, la coincidencia sube a
+        <span id="conv-4"></span>.
+        <br><br>
+        Lo que la comparación sí demuestra es que el resultado <b>no depende de la forma
+        funcional</b>: una recta y una vecindad k-NN son maquinarias muy distintas y ordenan
+        igual. Y ajustando solo con las dos variables que el comparador no conoce —pobreza y
+        ruralidad— la coincidencia baja a <span id="conv-2"></span>: sigue siendo alta, y esa
+        es la parte no trivial.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Lo que cuesta el ajuste</h3>
+      <p class="card-note">Al descontar el desarrollo comunal se va la mayor parte de la
+        varianza, pero el error de muestreo de cada comuna sigue siendo el mismo. El índice
+        ajustado mide algo más correcto, con menos precisión.</p>
+      <div class="chart-scroll"><svg class="chart" id="c-fiabilidad"></svg></div>
+      <div class="warnbox">
+        <span class="ic" aria-hidden="true">⚠</span>
+        <div><b>La fiabilidad del ajustado cae a <span id="fiab-aj"></span>, y esa cifra es
+        optimista.</b> Leída directo: cerca de <span id="fiab-ruido"></span> de lo que varía el
+        índice ajustado entre comunas es ruido de muestreo, no diferencia real. El valor
+        ajustado de <em>una</em> comuna, por sí solo, dice poco. Y es un techo, porque se
+        calcula con el error del IAEM sin sumarle el de estimar los seis coeficientes.
+        No se corrige porque hacerlo bien exigiría réplicas del diseño muestral que CASEN
+        no publica. Por lo mismo, «ortogonal a la pobreza» significa ortogonal a la pobreza
+        <em>medida</em>: la regresión sub-corrige y el ajustado conserva algo de desarrollo
+        comunal.
+        <br><br>
+        Lo que sí aguanta con esta fiabilidad son las comparaciones de grupo y el resultado
+        sobre la paradoja de la paridad, que se replica con las tres formas funcionales.
+        <br><br>
+        <b>Además, la identidad de cada comuna depende de la forma funcional elegida.</b>
+        Se probó regresión lineal, cuadrática y bosque aleatorio con predicciones fuera de
+        muestra: coinciden en el mismo cuartil para el <span id="cuart-exacto"></span> de las
+        comunas y quedan a un cuartil de distancia en el <span id="cuart-cercano"></span>,
+        pero el top-15 individual coincide en solo <span id="coinc-top"></span> de 15.
+        Por eso abajo solo se nombran las <b><span id="n-robustas"></span> comunas</b> que
+        superan su propio error muestral <em>y</em> no cambian de cuartil con ninguna de las
+        tres formas.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Las comunas que se pueden nombrar</h3>
+        <p class="card-note">Solo las que pasan los dos filtros independientes. El valor es el
+          ajuste en puntos de IAEM, con su intervalo del 95%.</p>
+      </div>
+      <div class="controls">
+        <button class="ctl" data-robusta="alto" aria-pressed="true">Rinden por encima</button>
+        <button class="ctl" data-robusta="bajo" aria-pressed="false">Rinden por debajo</button>
+      </div>
+    </div>
+    <div class="chart-scroll"><svg class="chart" id="c-robustas"></svg></div>
+    <div class="warnbox">
+      <span class="ic" aria-hidden="true">⚠</span>
+      <div><b>No lean el salto de puestos.</b> Es en parte aritmético: el ranking crudo está
+      muy correlacionado con la pobreza comunal y el ajustado es ortogonal a ella por
+      construcción, así que las comunas pobres tienden a subir por definición. Lo interpretable
+      es el valor del ajuste y su intervalo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. LA PARADOJA ===================== -->
+<section id="paradoja">
+  <div class="sec-head">
+    <h2>La paradoja de la paridad</h2>
+    <p class="lead">La primera versión del índice incluía la razón de ingreso mujer/hombre
+      como cuarta dimensión, asumiendo que más paridad significaba más autonomía. El PCA la
+      rechazó: cargaba −0,163 mientras las otras tres cargaban entre +0,54 y +0,58. La razón
+      resultó ser sustantiva: donde el mercado laboral es pequeño y precario, hombres y
+      mujeres ganan parecido <em>porque ambos ganan poco</em>.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Autonomía frente a paridad de ingresos</h3>
+        <p class="card-note">Si paridad y autonomía fueran lo mismo, los puntos subirían de
+          izquierda a derecha. Van al revés. El cuadrante superior izquierdo —paridad alta,
+          autonomía baja— es igualdad en la precariedad.</p>
+      </div>
+      <div class="controls"><button class="toggle" data-tabla="tabla-cuartiles">Ver tabla</button></div>
+    </div>
+    <div class="chart-scroll"><svg class="chart" id="c-paradoja"></svg></div>
+    <div class="legend" id="leg-paradoja"></div>
+    <div class="tabla-vista" id="tabla-cuartiles"><div class="table-scroll"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>¿Aguanta el hallazgo? La misma correlación bajo distintos cortes</h3>
+        <p class="card-note">Cada línea es la correlación entre IAEM y razón de ingreso en un
+          subconjunto distinto, con su intervalo de confianza del 95%. Si el efecto fuera
+          general, debería aparecer también <em>dentro</em> de cada región, no solo al comparar
+          el país entero.</p>
+      </div>
+      <div class="controls"><button class="toggle" data-tabla="tabla-robustez">Ver tabla</button></div>
+    </div>
+    <div class="chart-scroll"><svg class="chart" id="c-robustez"></svg></div>
+    <div class="legend">
+      <span><i style="background:var(--accent)"></i>Significativo (p &lt; 0,05)</span>
+      <span><i style="background:var(--muted)"></i>No significativo — el intervalo cruza el cero</span>
+    </div>
+    <div class="tabla-vista" id="tabla-robustez"><div class="table-scroll"></div></div>
+    <div class="warnbox">
+      <span class="ic" aria-hidden="true">⚠</span>
+      <div><b>El efecto es real pero acotado, y está mediado por la región.</b>
+      Al controlar por región la correlación cae a <span id="r-dentro"></span> y deja de ser
+      significativa. La paradoja describe una diferencia entre territorios ricos y pobres
+      del país, no una regularidad que se cumpla entre comunas vecinas. La evidencia más
+      fuerte no es la correlación —explica el <span id="r2-global"></span> de la varianza—
+      sino la tabla de cuartiles: el mecanismo se ve mejor que el coeficiente.</div>
+    </div>
+
+    <div class="warnbox">
+      <span class="ic" aria-hidden="true">⚠</span>
+      <div><b>Y no sobrevive al ajuste por desarrollo comunal.</b> Sobre el índice ajustado
+      de la sección anterior, la correlación pasa a <span id="r-parad-aj"></span>
+      (p = <span id="p-parad-aj"></span>): cambia de signo y deja de ser significativa. Lo
+      se verifica con tres formas funcionales —lineal, cuadrática y bosque aleatorio— y muere
+      con las tres, así que esa conclusión sí es robusta.
+      <br><br>
+      La lectura correcta: <b>la paradoja de la paridad es en buena medida una paradoja de la
+      ruralidad.</b> Las comunas rurales pobres tienen a la vez baja autonomía femenina y
+      salarios comprimidos entre sexos, y eso genera la correlación negativa sin que exista una
+      relación general entre paridad y autonomía. El mecanismo que describe la tabla de
+      cuartiles —igualdad en la precariedad— sigue siendo real; lo que no se sostiene es
+      presentarlo como una ley que se cumpla entre comunas comparables.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. MODELO ===================== -->
+<section id="modelo">
+  <div class="sec-head">
+    <h2>Composición o contexto: ¿quién es ella, o dónde vive?</h2>
+    <p class="lead">El índice es descriptivo. Para separar el efecto del lugar del efecto de
+      las personas se entrenó un modelo sobre 75.331 mujeres de 15 a 64 años, prediciendo si
+      participan de la fuerza de trabajo. El territorio se describe <em>solo</em> con el
+      mercado laboral masculino de la comuna: usar el IAEM sería meter el promedio del
+      resultado como variable explicativa.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Qué predice la participación laboral</h3>
+      <p class="card-note">Importancia por permutación: cuánto empeora el modelo al desordenar
+        cada variable. Las tres primeras son atributos de la persona, no del lugar.</p>
+      <div class="chart-scroll"><svg class="chart" id="c-importancia"></svg></div>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>Atributo individual</span>
+        <span><i style="background:var(--accent-2)"></i>Contexto territorial</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Los tres modelos</h3>
+      <p class="card-note">Área bajo la curva ROC. M3 incluye el IAEM a propósito, para medir
+        cuánto habría inflado la métrica la fuga que se evita.</p>
+      <div class="table-scroll"><table id="t-modelos"></table></div>
+      <div class="warnbox" style="margin-top:18px">
+        <span class="ic" aria-hidden="true">✓</span>
+        <div><b>Este es el resultado mejor sostenido del trabajo.</b> El índice muestra una
+        variación territorial enorme —de <span id="iaem-min"></span> a <span id="iaem-max"></span>—
+        pero el territorio aporta apenas <span id="pct-terr"></span> del poder predictivo.
+        Las comunas difieren sobre todo porque <b>las mujeres que viven en cada una son
+        distintas</b> en edad y escolaridad, no porque el lugar cambie su comportamiento.
+        Una intervención centrada en la escolaridad femenina rendiría más que una puramente
+        territorial.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. COMPARADOR ===================== -->
+<section id="comparador">
+  <div class="sec-head">
+    <h2>Comparador de comunas pares</h2>
+    <p class="lead">Que Galvarino esté última de 314 no le dice a nadie qué hacer, y
+      compararla con Ñuñoa es inútil. La pregunta útil es otra: entre las comunas que parten
+      de condiciones parecidas, ¿hay algunas a las que les va mejor, y en qué exactamente?
+      La similitud se define con el mercado laboral <em>masculino</em> y el tamaño poblacional
+      —cosas que la comuna no cambia en el corto plazo— y lo que se compara son los
+      resultados de las mujeres. Así la diferencia no se explica por "es que somos pobres".</p>
+  </div>
+
+  <div class="card">
+    <label for="buscar" style="display:block;font-size:13px;color:var(--ink-2);margin-bottom:8px">
+      Buscá una comuna</label>
+    <input type="search" id="buscar" placeholder="Ñuñoa, Galvarino, Machalí…"
+           autocomplete="off" list="lista-comunas">
+    <datalist id="lista-comunas"></datalist>
+    <div id="ficha"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Rendir mal y ser pobre no son lo mismo</h3>
+        <p class="card-note">Eje horizontal: el IAEM absoluto. Eje vertical: cuánto rinde la
+          comuna por sobre o por debajo de la mediana de sus 10 pares estructurales. Los casos
+          fuera de la diagonal son los que un ranking nunca muestra.</p>
+      </div>
+    </div>
+    <div class="chart-scroll"><svg class="chart" id="c-brecha"></svg></div>
+    <div class="legend" id="leg-brecha"></div>
+    <div class="warnbox">
+      <span class="ic" aria-hidden="true">⚠</span>
+      <div><b>La mayoría de las brechas cabe dentro del error de medición.</b> Solo
+      <span id="brecha-sig"></span> de las 314 comunas tienen una brecha mayor que su propio
+      intervalo de confianza. La brecha se lee junto a la ficha de la comuna, nunca como un
+      segundo ranking.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. TIPOLOGÍAS ===================== -->
+<section id="tipologias">
+  <div class="sec-head">
+    <h2>Tipologías comunales</h2>
+    <p class="lead">K-means sobre las tres dimensiones más el eje de paridad. Se descartó k=2
+      porque solo reproduce el alto/bajo que el índice ya entrega, y se tomó el mejor de
+      k≥3.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Calidad del agrupamiento</h3>
+      <p class="card-note">Coeficiente de silueta por número de grupos. Sobre 0,5 la estructura
+        es clara; bajo 0,25 prácticamente no hay grupos que descubrir.</p>
+      <div class="chart-scroll"><svg class="chart" id="c-silueta"></svg></div>
+      <div class="warnbox">
+        <span class="ic" aria-hidden="true">⚠</span>
+        <div><b>La estructura es débil.</b> La silueta del k elegido es
+        <span id="sil-k"></span>. Las tipologías son una <b>conveniencia descriptiva</b> para
+        ordenar la exposición, no grupos naturales que los datos revelen. Presentarlas como
+        un descubrimiento sería sobrevender el resultado.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Perfil de cada grupo</h3>
+      <p class="card-note">Los grupos 0 y 1 son la mejor justificación del ejercicio: IAEM casi
+        idéntico pero paridad de ingresos opuesta. Un ranking unidimensional los trataría como
+        equivalentes.</p>
+      <div class="table-scroll"><table id="t-tipologias"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. LÍMITES ===================== -->
+<section id="limites">
+  <div class="sec-head">
+    <h2>Lo que este análisis no puede sostener</h2>
+    <p class="lead">Las limitaciones no son un descargo formal: cambian qué afirmaciones son
+      legítimas a partir de estos datos.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>De la fuente</h3>
+      <ul class="notas">
+        <li><b>CASEN 2024 no es representativa a nivel comunal.</b> El Ministerio de Desarrollo
+          Social lo dice explícitamente. Entrega el factor de expansión comunal
+          (<code>expc</code>) para quien lo necesite, y eso se usa, descartando las comunas con
+          menos de 100 encuestados (21 de 335).</li>
+        <li><b>Los factores de expansión están desactualizados.</b> La población expandida suma
+          20.095.516 personas y el Censo 2024 contó 18.480.432: están calibrados con
+          proyecciones del Censo 2017, que sobreestimaron en torno a un 8,7%.</li>
+        <li><b>Es un corte transversal.</b> Con una sola ola no se puede afirmar causalidad ni
+          medir evolución.</li>
+        <li><b>El índice no mide trabajo no remunerado</b>, que es una dimensión central de la
+          autonomía económica femenina y que el módulo usado no captura.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Del método</h3>
+      <ul class="notas">
+        <li><b>Los intervalos de confianza siguen siendo una cota inferior.</b> Ya incluyen el
+          efecto de conglomerado, medido sobre las UPM reales de la encuesta y aplicado por
+          dimensión —la escolaridad se agrupa mucho más entre vecinos (deff 2,12) que la
+          participación laboral (1,19)—. Pero la propagación aún supone independencia entre
+          tres dimensiones que correlacionan entre 0,67 y 0,84 porque se miden sobre las mismas
+          mujeres. El error real es mayor que el que se muestra acá, y por eso la fiabilidad se
+          reporta como un techo.</li>
+        <li><b>El filtro de muestra cuenta a todos, no a las mujeres.</b> Se descartan las
+          comunas con menos de 100 encuestados, pero el índice se calcula solo sobre mujeres.
+          La comuna con menos tiene <span id="lim-nmin"></span> mujeres de 15 a 64, y
+          <span id="lim-n100"></span> de las <span id="lim-ntot"></span> analizadas tienen menos
+          de 100. No se excluyen —subir el umbral dejaría fuera casi la mitad del país— pero
+          son las de intervalo más ancho y aparecen marcadas como poco precisas.</li>
+        <li><b>La razón de ingreso es la variable más frágil</b>, y es la protagonista de la
+          paradoja. Es un cociente de dos medianas calculadas sobre los ocupados de cada sexo;
+          en las comunas chicas son unas pocas decenas de casos.
+          <span id="nota-paridad"></span></li>
+        <li><b>La normalización min-max ancla la escala en casos extremos.</b> El piso de
+          escolaridad y de participación lo fijan comunas de muestra pequeña, así que los
+          extremos del índice son también los peor medidos.</li>
+        <li><b>La validación con PCA es en parte tautológica.</b> Promediar tres variables que
+          correlacionan entre sí y descubrir que el primer componente correlaciona +1,000 con
+          ese promedio es aritmética. Lo que sí valida es que las cargas tengan el mismo signo.</li>
+        <li><b>El modelo predictivo no pondera por <code>expc</code>.</b> Trata cada mujer
+          encuestada como una observación, no como la población que representa.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Riesgo de lectura</h3>
+    <p class="lead">Un ranking público de comunas puede leerse como un juicio sobre sus
+      habitantes. El índice describe condiciones estructurales del mercado laboral local, no
+      méritos individuales — y, como muestra la sección de composición, buena parte de la
+      diferencia entre comunas viene de quiénes viven en ellas, no de lo que las comunas hacen.</p>
+  </div>
+</section>
+
+<footer>
+  <p><b>Fuente:</b> CASEN 2024, Observatorio Social, Ministerio de Desarrollo Social y Familia
+     (base publicada en enero de 2026) · Censo 2024, INE.
+     218.367 personas encuestadas, 314 comunas analizadas.</p>
+  <p>Generado por <code>src/06_dashboard.py</code>. Los intervalos de confianza provienen de
+     <code>src/05_incertidumbre.py</code>.</p>
+</footer>
+
+</div>
+
+<script>
+const DATA = /*__DATOS__*/;
+
+/* ===================== utilidades ===================== */
+const NS = "http://www.w3.org/2000/svg";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/** Crea un elemento SVG con sus atributos. */
+function el(tag, attrs = {}, parent = null) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v !== null && v !== undefined) n.setAttribute(k, v);
+  }
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function texto(parent, x, y, str, cls = "lbl", extra = {}) {
+  const t = el("text", { x, y, class: cls, ...extra }, parent);
+  t.textContent = str;
+  return t;
+}
+/* Formato español: coma decimal, punto de miles. */
+const num = (v, d = 1) =>
+  (v === null || v === undefined || Number.isNaN(v)) ? "—"
+    : v.toFixed(d).replace(".", ",");
+const pct = (v, d = 0) => num(v * 100, d) + "%";
+const peso = v => "$" + Math.round(v).toLocaleString("es-CL");
+const firma = v => (v >= 0 ? "+" : "−") + num(Math.abs(v), 1);
+
+/* Tres categorías, no cuatro cuartiles. Cada una es una afirmación que el
+   intervalo de confianza sostiene. El gris de "medio" es deliberado: queda
+   fuera de la escala azul porque no es un nivel intermedio de autonomía, es
+   ausencia de información. */
+const TRAMOS = ["bajo", "medio", "alto"];
+const COLOR_TRAMO = { bajo: "var(--q1)", medio: "var(--muted)", alto: "var(--q4)" };
+const tramoKey = t => t;
+const TRAMO_LABEL = {
+  bajo:  "Bajo la mediana nacional",
+  medio: "No distinguible de la mediana",
+  alto:  "Sobre la mediana nacional",
+};
+
+/* ===================== tooltip ===================== */
+const tip = $("#tip");
+function mostrarTip(ev, html) {
+  tip.innerHTML = html;
+  tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+}
+const ocultarTip = () => { tip.style.opacity = 0; };
+/** Conecta una marca del gráfico al tooltip, con foco de teclado incluido. */
+function conectar(nodo, html) {
+  nodo.addEventListener("mousemove", e => mostrarTip(e, html));
+  nodo.addEventListener("mouseleave", ocultarTip);
+  nodo.setAttribute("tabindex", "0");
+  nodo.addEventListener("focus", e => {
+    const b = nodo.getBoundingClientRect();
+    mostrarTip({ clientX: b.left + b.width / 2, clientY: b.top }, html);
+  });
+  nodo.addEventListener("blur", ocultarTip);
+}
+
+/* ===================== tema ===================== */
+const raiz = document.documentElement;
+const guardado = localStorage.getItem("iaem-tema");
+if (guardado) raiz.setAttribute("data-theme", guardado);
+$("#tema").addEventListener("click", () => {
+  const oscuro = getComputedStyle(document.body).backgroundColor === "rgb(13, 13, 13)";
+  const nuevo = oscuro ? "light" : "dark";
+  raiz.setAttribute("data-theme", nuevo);
+  localStorage.setItem("iaem-tema", nuevo);
+  redibujar();
+});
+
+/* ===================== fichas de cifra ===================== */
+const D = DATA.diag;
+function kpis() {
+  const items = [
+    { v: D.comunas, l: "comunas analizadas",
+      n: `de 335 con datos; se descartaron ${D.descartadas} por muestra insuficiente` },
+    { v: "≤ " + num(D.fiabilidad, 2), l: "fiabilidad del índice",
+      n: `como mucho el ${pct(D.fiabilidad)} de la variación entre comunas es señal real.
+          Es un techo: se calcula con errores que siguen algo subestimados` },
+    { v: "±" + num(D.ic_mediano, 1), l: "puntos de incertidumbre típica",
+      n: `intervalo del 95%, frente a una desviación entre comunas de ${num(D.sd_entre, 1)}` },
+    { v: `${D.pares_dist} / ${D.pares_tot}`, l: "pares del ranking distinguibles",
+      n: "ninguno. El puesto exacto no es un dato interpretable" },
+    { v: `${D.tramo_medio} / ${D.comunas}`, l: "comunas sin ubicación segura",
+      n: `su intervalo cruza la mediana nacional: no se puede afirmar si están
+          por encima o por debajo` },
+  ];
+  $("#kpis").innerHTML = items.map(i =>
+    `<div class="kpi"><div class="v">${i.v}</div><div class="l">${i.l}</div>
+     <div class="n">${i.n}</div></div>`).join("");
+}
+
+/* ===================== 1a. ranking con IC ===================== */
+let vistaRanking = "top";
+function chartRanking() {
+  const svg = $("#c-ranking");
+  svg.innerHTML = "";
+  const cs = DATA.comunas;
+  let datos, alto;
+  if (vistaRanking === "top") datos = cs.slice(0, 20);
+  else if (vistaRanking === "bottom") datos = cs.slice(-20);
+  else datos = cs;
+
+  $("#wrap-ranking").classList.toggle("tall", vistaRanking === "todas");
+
+  const W = 1040, ML = 175, MR = 62, MT = 50, fila = vistaRanking === "todas" ? 20 : 26;
+  const H = MT + datos.length * fila + 26;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = v => ML + (v / 100) * (W - ML - MR);
+
+  // Rejilla y eje superior
+  for (let v = 0; v <= 100; v += 20) {
+    el("line", { x1: x(v), x2: x(v), y1: MT - 8, y2: H - 22,
+                 stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, x(v), MT - 14, v, "tick", { "text-anchor": "middle" });
+  }
+  texto(svg, ML, 15, "IAEM (0–100), con intervalo de confianza del 95%", "axis-title");
+
+  datos.forEach((c, i) => {
+    const y = MT + i * fila + fila / 2;
+    const col = COLOR_TRAMO[tramoKey(c.tramo)];
+
+    // Barra de error: la incertidumbre es la marca principal, no un adorno.
+    el("line", { x1: x(c.lo), x2: x(c.hi), y1: y, y2: y,
+                 stroke: col, "stroke-width": 2, opacity: .42,
+                 "stroke-linecap": "round" }, svg);
+    [c.lo, c.hi].forEach(v =>
+      el("line", { x1: x(v), x2: x(v), y1: y - 4, y2: y + 4,
+                   stroke: col, "stroke-width": 1.5, opacity: .5 }, svg));
+
+    // Punto estimado, con anillo de superficie para que no se funda con la barra
+    const p = el("circle", { cx: x(c.iaem), cy: y, r: fila > 22 ? 5 : 4,
+                             fill: col, stroke: "var(--surface)", "stroke-width": 2 }, svg);
+
+    texto(svg, ML - 10, y + 4, c.nombre, "lbl", { "text-anchor": "end" });
+    texto(svg, x(c.hi) + 9, y + 4, num(c.iaem, 1), "val");
+
+    // Zona sensible: más grande que la marca, para que el hover sea cómodo.
+    const hit = el("rect", { x: 0, y: y - fila / 2, width: W, height: fila,
+                             fill: "transparent" }, svg);
+    conectar(hit, `<b>${c.nombre}</b><span class="r">${c.region}</span>
+      <span class="r">IAEM <b style="color:var(--ink)">${num(c.iaem, 1)}</b>
+      · IC 95%: ${num(c.lo, 1)} a ${num(c.hi, 1)}</span>
+      <span class="r">${TRAMO_LABEL[tramoKey(c.tramo)]}</span>
+      <span class="r">Muestra: ${c.n.toLocaleString("es-CL")} personas
+      (${c.n_muj} mujeres de 15 a 64)</span>`);
+  });
+
+  $("#nota-ranking").textContent = vistaRanking === "todas"
+    ? `Las ${cs.length} comunas ordenadas por índice. Desplazá para recorrer la lista.`
+    : "El punto es la estimación; la barra, el rango donde razonablemente está el valor real.";
+}
+
+function leyendaTramos() {
+  $("#leg-tramos").innerHTML = TRAMOS.map(q =>
+    `<span><i style="background:${COLOR_TRAMO[q]}"></i>${TRAMO_LABEL[q]}</span>`).join("");
+}
+
+/* ===================== 1b. precisión ===================== */
+function chartPrecision() {
+  const svg = $("#c-precision"); svg.innerHTML = "";
+  const W = 1040, H = 380, ML = 62, MR = 24, MT = 26, MB = 52;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const cs = DATA.comunas;
+  const maxSE = Math.max(...cs.map(c => c.se)) * 1.08;
+  const x = v => ML + (v / 100) * (W - ML - MR);
+  const y = v => H - MB - (v / maxSE) * (H - MT - MB);
+
+  for (let v = 0; v <= 100; v += 20) {
+    el("line", { x1: x(v), x2: x(v), y1: MT, y2: H - MB,
+                 stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, x(v), H - MB + 18, v, "tick", { "text-anchor": "middle" });
+  }
+  for (let v = 0; v <= maxSE; v += 2) {
+    el("line", { x1: ML, x2: W - MR, y1: y(v), y2: y(v),
+                 stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, ML - 9, y(v) + 4, num(v, 0), "tick", { "text-anchor": "end" });
+  }
+  // Umbral de precisión baja
+  el("line", { x1: ML, x2: W - MR, y1: y(7), y2: y(7), stroke: "var(--warn)",
+               "stroke-width": 2, "stroke-dasharray": "5 4", opacity: .85 }, svg);
+  texto(svg, W - MR - 6, y(7) - 8, "precisión baja por encima de esta línea", "tick",
+        { "text-anchor": "end", fill: "var(--warn)" });
+
+  texto(svg, ML, H - 10, "IAEM (0–100)", "axis-title");
+  texto(svg, 14, MT + 4, "Error estándar", "axis-title",
+        { transform: `rotate(-90 14 ${MT + 4})`, "text-anchor": "end" });
+
+  cs.forEach(c => {
+    const p = el("circle", { cx: x(c.iaem), cy: y(c.se), r: 4.2,
+                             fill: COLOR_TRAMO[tramoKey(c.tramo)], opacity: .72,
+                             stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    conectar(p, `<b>${c.nombre}</b><span class="r">${c.region}</span>
+      <span class="r">IAEM ${num(c.iaem, 1)} · error estándar ${num(c.se, 2)}</span>
+      <span class="r">${c.n_muj} mujeres de 15 a 64 en la muestra</span>`);
+  });
+
+  $("#leg-precision").innerHTML =
+    TRAMOS.map(q =>
+      `<span><i style="background:${COLOR_TRAMO[q]}"></i>${TRAMO_LABEL[q]}</span>`).join("") +
+    `<span style="color:var(--muted)">Precisión: ${D.prec_alta} alta ·
+     ${D.prec_media} media · ${D.prec_baja} baja</span>`;
+}
+
+/* ===================== 1c. qué mide el índice ===================== */
+const AJ = DATA.ajuste;
+
+/** Barras pareadas: correlación de cada condición estructural, antes y después. */
+function chartAjuste() {
+  const svg = $("#c-ajuste"); svg.innerHTML = "";
+  const vars = Object.keys(AJ.estructurales);
+  const W = 1040, ML = 300, MR = 70, MT = 40, fila = 46;
+  const H = MT + vars.length * fila + 26;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = v => ML + ((v + 1) / 2) * (W - ML - MR);
+
+  for (let v = -1; v <= 1; v += 0.5) {
+    el("line", { x1: x(v), x2: x(v), y1: MT - 6, y2: H - 22,
+                 stroke: v === 0 ? "var(--ink-2)" : "var(--grid)",
+                 "stroke-width": v === 0 ? 2 : 1 }, svg);
+    texto(svg, x(v), MT - 14, num(v, 1), "tick", { "text-anchor": "middle" });
+  }
+  texto(svg, ML, 15, "Correlación con el índice", "axis-title");
+
+  vars.forEach((v, i) => {
+    const y = MT + i * fila, c = AJ.correlaciones[v];
+    // Dos barras finas, 2px de separación entre ellas.
+    [["crudo", c.crudo, "var(--accent-2)", y + 8],
+     ["ajustado", c.ajustado, "var(--accent)", y + 24]].forEach(([, val, col, yy]) => {
+      const x0 = x(0), x1 = x(val);
+      el("rect", { x: Math.min(x0, x1), y: yy, width: Math.max(Math.abs(x1 - x0), 1.5),
+                   height: 13, rx: 3, fill: col }, svg);
+      texto(svg, x1 + (val >= 0 ? 8 : -8), yy + 11, num(val, 3), "val",
+            { "text-anchor": val >= 0 ? "start" : "end" });
+    });
+    texto(svg, ML - 14, y + 22, AJ.estructurales[v], "lbl", { "text-anchor": "end" });
+
+    const hit = el("rect", { x: 0, y, width: W, height: fila, fill: "transparent" }, svg);
+    conectar(hit, `<b>${AJ.estructurales[v]}</b>
+      <span class="r">Con el IAEM crudo: r = ${num(c.crudo, 3)}
+        (R² = ${pct(c.crudo * c.crudo, 0)})</span>
+      <span class="r">Con el IAEM ajustado: r = ${num(c.ajustado, 3)}</span>`);
+  });
+}
+
+/** Dispersión crudo vs ajustado, coloreada por pobreza (secuencial). */
+function chartCrudoAjustado() {
+  const svg = $("#c-crudo-ajustado"); svg.innerHTML = "";
+  const W = 1040, H = 460, ML = 66, MR = 130, MT = 26, MB = 52;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const cs = DATA.comunas;
+  const ajs = cs.map(c => c.aj);
+  const aMax = Math.max(...ajs.map(Math.abs)) * 1.08;
+  const x = v => ML + (v / 100) * (W - ML - MR);
+  const y = v => MT + ((aMax - v) / (2 * aMax)) * (H - MT - MB);
+
+  // Rampa secuencial de un solo tono para la pobreza (magnitud continua).
+  const RAMPA = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#104281"];
+  const pobs = cs.map(c => c.pobreza);
+  const pMin = Math.min(...pobs), pMax = Math.max(...pobs);
+  const color = p => RAMPA[Math.min(RAMPA.length - 1,
+    Math.floor((p - pMin) / (pMax - pMin + 1e-9) * RAMPA.length))];
+
+  for (let v = 0; v <= 100; v += 20) {
+    el("line", { x1: x(v), x2: x(v), y1: MT, y2: H - MB,
+                 stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, x(v), H - MB + 18, v, "tick", { "text-anchor": "middle" });
+  }
+  for (let v = -30; v <= 30; v += 10) {
+    if (Math.abs(v) > aMax) continue;
+    el("line", { x1: ML, x2: W - MR, y1: y(v), y2: y(v),
+                 stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, ML - 9, y(v) + 4, v === 0 ? "0" : firma(v), "tick", { "text-anchor": "end" });
+  }
+  el("line", { x1: ML, x2: W - MR, y1: y(0), y2: y(0),
+               stroke: "var(--ink-2)", "stroke-width": 2 }, svg);
+
+  texto(svg, ML, H - 10, "IAEM crudo (0–100)", "axis-title");
+  texto(svg, 15, MT + 4, "Ajuste: autonomía sobre lo esperado", "axis-title",
+        { transform: `rotate(-90 15 ${MT + 4})`, "text-anchor": "end" });
+
+  cs.forEach(c => {
+    const p = el("circle", { cx: x(c.iaem), cy: y(c.aj), r: c.aj_robusta ? 5 : 3.4,
+                             fill: color(c.pobreza), opacity: c.aj_robusta ? .9 : .45,
+                             stroke: "var(--surface)", "stroke-width": 1.4 }, svg);
+    conectar(p, `<b>${c.nombre}</b><span class="r">${c.region}</span>
+      <span class="r">IAEM crudo ${num(c.iaem, 1)} → esperado ${num(c.aj_esperado, 1)}</span>
+      <span class="r">Ajuste: <b style="color:var(--ink)">${firma(c.aj)}</b>
+        (±${num(1.96 * c.aj_se, 1)})</span>
+      <span class="r">Pobreza comunal ${num(c.pobreza, 1)}% · rural ${num(c.rural, 1)}%</span>
+      ${c.aj_robusta ? '<span class="r"><b>Caso robusto</b></span>' : ""}`);
+  });
+
+  ["Chile Chico", "Vitacura", "Ñuñoa", "La Ligua", "Coronel", "Machalí"]
+    .forEach(n => {
+      const c = cs.find(k => k.nombre === n); if (!c) return;
+      el("circle", { cx: x(c.iaem), cy: y(c.aj), r: 6.5, fill: "none",
+                     stroke: "var(--ink)", "stroke-width": 1.6, opacity: .6 }, svg);
+      // Cerca del borde derecho la etiqueta se voltea hacia adentro: si no,
+      // se mete en la leyenda de la rampa de pobreza.
+      const derecha = x(c.iaem) > W - MR - 80;
+      texto(svg, x(c.iaem) + (derecha ? -10 : 10), y(c.aj) - 7, c.nombre, "val",
+            { "font-weight": 600, fill: "var(--ink)",
+              "text-anchor": derecha ? "end" : "start" });
+    });
+
+  // Leyenda de la rampa, dentro del margen derecho reservado.
+  const lx = W - MR + 24;
+  texto(svg, lx - 6, MT + 6, "Pobreza", "tick");
+  RAMPA.forEach((col, i) => {
+    el("rect", { x: lx - 6, y: MT + 14 + i * 17, width: 14, height: 14, rx: 2,
+                 fill: col }, svg);
+    if (i === 0 || i === RAMPA.length - 1)
+      texto(svg, lx + 13, MT + 26 + i * 17,
+            num(i === 0 ? pMin : pMax, 0) + "%", "tick");
+  });
+
+  $("#leg-ajustado").innerHTML =
+    `<span><i style="background:var(--ink);opacity:.6"></i>Punto grande = caso robusto
+       (supera su error y es estable entre formas funcionales)</span>
+     <span style="color:var(--muted)">Corr. del ajustado con la pobreza comunal: 0,000
+       — por construcción</span>`;
+}
+
+/** Convergencia entre el ajuste por regresión y el comparador k-NN. */
+function chartConvergencia() {
+  const svg = $("#c-convergencia"); svg.innerHTML = "";
+  const W = 620, H = 430, ML = 60, MR = 24, MT = 24, MB = 52;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const cs = DATA.comunas.filter(c => c.brecha !== null && c.brecha !== undefined);
+  const bs = cs.map(c => c.brecha), as = cs.map(c => c.aj);
+  const lim = Math.max(...bs.map(Math.abs), ...as.map(Math.abs)) * 1.06;
+  const x = v => ML + ((v + lim) / (2 * lim)) * (W - ML - MR);
+  const y = v => MT + ((lim - v) / (2 * lim)) * (H - MT - MB);
+
+  for (let v = -30; v <= 30; v += 15) {
+    if (Math.abs(v) > lim) continue;
+    el("line", { x1: x(v), x2: x(v), y1: MT, y2: H - MB, stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    el("line", { x1: ML, x2: W - MR, y1: y(v), y2: y(v), stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, x(v), H - MB + 18, v === 0 ? "0" : firma(v), "tick", { "text-anchor": "middle" });
+    texto(svg, ML - 9, y(v) + 4, v === 0 ? "0" : firma(v), "tick", { "text-anchor": "end" });
+  }
+  // Diagonal de coincidencia perfecta
+  el("line", { x1: x(-lim), y1: y(-lim), x2: x(lim), y2: y(lim),
+               stroke: "var(--neg)", "stroke-width": 1.6,
+               "stroke-dasharray": "6 5", opacity: .8 }, svg);
+  texto(svg, x(lim) - 6, y(lim) + 16, "coincidencia perfecta", "tick",
+        { "text-anchor": "end", fill: "var(--neg)" });
+
+  cs.forEach(c => {
+    const p = el("circle", { cx: x(c.brecha), cy: y(c.aj), r: 3.8, fill: "var(--pos)",
+                             opacity: .62, stroke: "var(--surface)", "stroke-width": 1.2 }, svg);
+    conectar(p, `<b>${c.nombre}</b>
+      <span class="r">Comparador k-NN: ${firma(c.brecha)}</span>
+      <span class="r">Regresión: ${firma(c.aj)}</span>`);
+  });
+  texto(svg, ML, H - 10, "Brecha vs. pares (k-NN)", "axis-title");
+  texto(svg, 14, MT + 4, "Ajuste por regresión", "axis-title",
+        { transform: `rotate(-90 14 ${MT + 4})`, "text-anchor": "end" });
+}
+
+/** Fiabilidad crudo vs ajustado: el costo del ajuste. */
+function chartFiabilidad() {
+  const svg = $("#c-fiabilidad"); svg.innerHTML = "";
+  const W = 620, H = 254, ML = 150, MR = 76, MT = 50, fila = 54;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = v => ML + v * (W - ML - MR);
+  const items = [
+    ["IAEM crudo", AJ.fiabilidad.crudo, "var(--accent-2)"],
+    ["IAEM ajustado", AJ.fiabilidad.ajustado, "var(--accent)"],
+  ];
+  /* Sin línea de "umbral de publicación": marcaba 0,50, un número elegido a
+     mano que no medía nada. Dibujarlo hacía que 0,473 se leyera como un examen
+     reprobado en vez de como lo que es, una cifra que el lector interpreta. */
+  [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+    el("line", { x1: x(v), x2: x(v), y1: MT - 6, y2: MT + items.length * fila,
+                 stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, x(v), MT - 14, num(v, 2), "tick", { "text-anchor": "middle" });
+  });
+
+  items.forEach(([lbl, v, col], i) => {
+    const y = MT + i * fila + 12;
+    el("rect", { x: ML, y, width: Math.max(x(v) - ML, 2), height: 18, rx: 4, fill: col }, svg);
+    texto(svg, ML - 12, y + 14, lbl, "lbl", { "text-anchor": "end" });
+    texto(svg, x(v) + 10, y + 14, num(v, 3), "val",
+          { "font-weight": 620, fill: "var(--ink)" });
+  });
+  texto(svg, ML - 138, 15, "Fiabilidad (proporción de varianza que es señal)", "axis-title");
+}
+
+/** Las comunas nombrables, con su intervalo. */
+let vistaRobusta = "alto";
+function chartRobustas() {
+  const svg = $("#c-robustas"); svg.innerHTML = "";
+  const robs = DATA.comunas.filter(c => c.aj_robusta)
+    .sort((a, b) => vistaRobusta === "alto" ? b.aj - a.aj : a.aj - b.aj)
+    .slice(0, 12);
+
+  const W = 1040, ML = 210, MR = 90, MT = 44, fila = 28;
+  const H = MT + robs.length * fila + 26;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const todos = DATA.comunas.map(c => Math.abs(c.aj) + 1.96 * c.aj_se);
+  const lim = Math.max(...todos) * 1.02;
+  const x = v => ML + ((v + lim) / (2 * lim)) * (W - ML - MR);
+
+  for (let v = -30; v <= 30; v += 10) {
+    if (Math.abs(v) > lim) continue;
+    el("line", { x1: x(v), x2: x(v), y1: MT - 6, y2: H - 22,
+                 stroke: v === 0 ? "var(--ink-2)" : "var(--grid)",
+                 "stroke-width": v === 0 ? 2 : 1 }, svg);
+    texto(svg, x(v), MT - 14, v === 0 ? "0" : firma(v), "tick", { "text-anchor": "middle" });
+  }
+  texto(svg, ML, 15, "Puntos de IAEM sobre (o bajo) lo que predice el desarrollo comunal",
+        "axis-title");
+
+  robs.forEach((c, i) => {
+    const y = MT + i * fila + fila / 2;
+    const col = c.aj >= 0 ? "var(--pos)" : "var(--neg)";
+    const lo = c.aj - 1.96 * c.aj_se, hi = c.aj + 1.96 * c.aj_se;
+    el("line", { x1: x(lo), x2: x(hi), y1: y, y2: y, stroke: col,
+                 "stroke-width": 2, opacity: .42, "stroke-linecap": "round" }, svg);
+    [lo, hi].forEach(v => el("line", { x1: x(v), x2: x(v), y1: y - 4, y2: y + 4,
+                                       stroke: col, "stroke-width": 1.5, opacity: .55 }, svg));
+    el("circle", { cx: x(c.aj), cy: y, r: 5, fill: col,
+                   stroke: "var(--surface)", "stroke-width": 2 }, svg);
+    texto(svg, ML - 12, y + 4, c.nombre, "lbl", { "text-anchor": "end" });
+    texto(svg, x(c.aj >= 0 ? hi : lo) + (c.aj >= 0 ? 10 : -10), y + 4, firma(c.aj), "val",
+          { "text-anchor": c.aj >= 0 ? "start" : "end" });
+
+    const hit = el("rect", { x: 0, y: y - fila / 2, width: W, height: fila,
+                             fill: "transparent" }, svg);
+    conectar(hit, `<b>${c.nombre}</b><span class="r">${c.region}</span>
+      <span class="r">IAEM crudo ${num(c.iaem, 1)} · esperado ${num(c.aj_esperado, 1)}</span>
+      <span class="r">Ajuste ${firma(c.aj)} · IC 95%: ${firma(lo)} a ${firma(hi)}</span>
+      <span class="r">Pobreza ${num(c.pobreza, 1)}% · rural ${num(c.rural, 1)}%</span>`);
+  });
+}
+
+/* ===================== 2a. paradoja ===================== */
+function chartParadoja() {
+  const svg = $("#c-paradoja"); svg.innerHTML = "";
+  const W = 1040, H = 470, ML = 68, MR = 26, MT = 30, MB = 54;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const cs = DATA.comunas;
+  const ys = cs.map(c => c.paridad);
+  const yMin = Math.min(...ys) - .04, yMax = Math.max(...ys) + .04;
+  const x = v => ML + (v / 100) * (W - ML - MR);
+  const y = v => H - MB - ((v - yMin) / (yMax - yMin)) * (H - MT - MB);
+
+  for (let v = 0; v <= 100; v += 20) {
+    el("line", { x1: x(v), x2: x(v), y1: MT, y2: H - MB,
+                 stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, x(v), H - MB + 18, v, "tick", { "text-anchor": "middle" });
+  }
+  for (let v = 0.4; v <= yMax; v += 0.2) {
+    if (v < yMin) continue;
+    el("line", { x1: ML, x2: W - MR, y1: y(v), y2: y(v),
+                 stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, ML - 9, y(v) + 4, num(v, 1), "tick", { "text-anchor": "end" });
+  }
+
+  // Medianas: definen los cuadrantes
+  const mx = mediana(cs.map(c => c.iaem)), my = mediana(cs.map(c => c.paridad));
+  [[x(mx), MT, x(mx), H - MB], [ML, y(my), W - MR, y(my)]].forEach(c =>
+    el("line", { x1: c[0], y1: c[1], x2: c[2], y2: c[3],
+                 stroke: "var(--axis)", "stroke-width": 1.5,
+                 "stroke-dasharray": "6 5" }, svg));
+
+  // Paridad exacta = 1
+  if (1 < yMax && 1 > yMin) {
+    el("line", { x1: ML, x2: W - MR, y1: y(1), y2: y(1),
+                 stroke: "var(--accent-2)", "stroke-width": 1.5, opacity: .55 }, svg);
+    texto(svg, W - MR - 6, y(1) - 7, "paridad perfecta (1,0)", "tick",
+          { "text-anchor": "end", fill: "var(--accent-2)" });
+  }
+
+  const cuad = [
+    [ML + 12, MT + 20, "Paridad sin autonomía", "igualdad en la precariedad"],
+    [x(mx) + 12, MT + 20, "Autonomía y paridad", "el ideal"],
+    [ML + 12, H - MB - 26, "Ni autonomía ni paridad", ""],
+    [x(mx) + 12, H - MB - 26, "Autonomía con brecha", "mercado laboral desigual"],
+  ];
+  cuad.forEach(([cx, cy, t1, t2]) => {
+    texto(svg, cx, cy, t1, "tick", { "font-style": "italic", "font-size": 11.5 });
+    if (t2) texto(svg, cx, cy + 14, t2, "tick", { "font-style": "italic", "font-size": 10.5 });
+  });
+
+  texto(svg, ML, H - 10, "IAEM — autonomía económica femenina (0–100)", "axis-title");
+  texto(svg, 15, MT + 4, "Razón de ingreso mujer / hombre", "axis-title",
+        { transform: `rotate(-90 15 ${MT + 4})`, "text-anchor": "end" });
+
+  cs.forEach(c => {
+    const p = el("circle", { cx: x(c.iaem), cy: y(c.paridad), r: 4.4,
+                             fill: COLOR_TRAMO[tramoKey(c.tramo)], opacity: .72,
+                             stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    conectar(p, `<b>${c.nombre}</b><span class="r">${c.region}</span>
+      <span class="r">IAEM ${num(c.iaem, 1)} · razón M/H ${num(c.paridad, 3)}</span>
+      <span class="r">Ingreso mediano — mujeres ${peso(c.ing_fem)},
+        hombres ${peso(c.ing_masc)}</span>`);
+  });
+
+  // Etiquetas directas de los casos que ilustran el argumento
+  const destacar = ["Ñuñoa", "Vitacura", "Pencahue", "Galvarino", "Chile Chico"];
+  cs.filter(c => destacar.includes(c.nombre)).forEach(c => {
+    const tx = x(c.iaem), ty = y(c.paridad);
+    el("circle", { cx: tx, cy: ty, r: 5.4, fill: "none",
+                   stroke: "var(--ink)", "stroke-width": 1.6, opacity: .55 }, svg);
+    texto(svg, tx + 9, ty - 7, c.nombre, "val", { "font-weight": 600, fill: "var(--ink)" });
+  });
+
+  const g = DATA.robustez[0];
+  $("#leg-paradoja").innerHTML =
+    TRAMOS.map(q =>
+      `<span><i style="background:${COLOR_TRAMO[q]}"></i>${TRAMO_LABEL[q]}</span>`).join("") +
+    `<span style="color:var(--muted)">Correlación global r = ${num(g.r, 3)}
+      (p = ${num(g.p, 4)})</span>`;
+}
+const mediana = a => {
+  const s = [...a].sort((p, q) => p - q), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+/* ===================== 2b. robustez (forest plot) ===================== */
+function chartRobustez() {
+  const svg = $("#c-robustez"); svg.innerHTML = "";
+  const R = DATA.robustez;
+  const W = 1040, ML = 330, MR = 90, MT = 56, fila = 46;
+  const H = MT + R.length * fila + 28;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+  const lo = Math.min(...R.map(r => r.lo)), hi = Math.max(...R.map(r => r.hi));
+  const dom = [Math.min(lo, -0.05) - .05, Math.max(hi, 0.05) + .05];
+  const x = v => ML + ((v - dom[0]) / (dom[1] - dom[0])) * (W - ML - MR);
+
+  for (let v = -0.6; v <= 0.6; v += 0.2) {
+    if (v < dom[0] || v > dom[1]) continue;
+    el("line", { x1: x(v), x2: x(v), y1: MT - 6, y2: H - 24,
+                 stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, x(v), MT - 14, num(v, 1), "tick", { "text-anchor": "middle" });
+  }
+  // El cero es la referencia que decide todo el gráfico
+  el("line", { x1: x(0), x2: x(0), y1: MT - 6, y2: H - 24,
+               stroke: "var(--ink-2)", "stroke-width": 2 }, svg);
+  texto(svg, x(0), H - 8, "sin relación", "tick", { "text-anchor": "middle" });
+  texto(svg, ML, 15, "Correlación de Pearson con intervalo de confianza del 95%", "axis-title");
+
+  R.forEach((r, i) => {
+    const y = MT + i * fila + fila / 2 - 4;
+    const col = r.significativo ? "var(--accent)" : "var(--muted)";
+
+    el("line", { x1: x(r.lo), x2: x(r.hi), y1: y, y2: y, stroke: col,
+                 "stroke-width": 2.5, opacity: .48, "stroke-linecap": "round" }, svg);
+    [r.lo, r.hi].forEach(v =>
+      el("line", { x1: x(v), x2: x(v), y1: y - 5, y2: y + 5,
+                   stroke: col, "stroke-width": 2, opacity: .6 }, svg));
+    el("circle", { cx: x(r.r), cy: y, r: 6, fill: col,
+                   stroke: "var(--surface)", "stroke-width": 2 }, svg);
+
+    texto(svg, ML - 14, y + 4, r.corte, "lbl", { "text-anchor": "end" });
+    texto(svg, ML - 14, y + 18, `n = ${r.n} comunas`, "tick", { "text-anchor": "end" });
+    texto(svg, W - MR + 10, y + 4, num(r.r, 3), "val",
+          { "font-weight": 620, fill: "var(--ink)" });
+    texto(svg, W - MR + 10, y + 18,
+          r.significativo ? `p = ${num(r.p, 3)}` : "no signif.", "tick");
+
+    const hit = el("rect", { x: 0, y: y - fila / 2, width: W, height: fila,
+                             fill: "transparent" }, svg);
+    conectar(hit, `<b>${r.corte}</b>
+      <span class="r">r = ${num(r.r, 3)} · IC 95%: ${num(r.lo, 3)} a ${num(r.hi, 3)}</span>
+      <span class="r">p = ${num(r.p, 4)} · n = ${r.n} comunas</span>
+      <span class="r">Explica el ${pct(r.r * r.r, 1)} de la varianza</span>`);
+  });
+}
+
+/* ===================== 3. importancia ===================== */
+const TERRITORIAL = ["esc_masc_com", "ocupacion_masc_com", "ing_mediano_masc_com"];
+/* Los scripts del pipeline escriben sus etiquetas en ASCII para que la consola
+   de Windows no falle al imprimirlas; acá sí se quiere los acentos. */
+const ACENTOS = {
+  "Escolaridad femenina (anos)": "Escolaridad femenina (años)",
+  "Participacion laboral femenina": "Participación laboral femenina",
+  "Mujeres con ingreso propio": "Mujeres con ingreso propio",
+};
+const conAcentos = t => ACENTOS[t] || t;
+const NOMBRE_VAR = {
+  edad: "Edad", esc: "Escolaridad (años)", es_jefa: "Es jefa de hogar",
+  tam_hogar: "Tamaño del hogar", n_menores_6: "Menores de 6 en el hogar",
+  esc_masc_com: "Escolaridad masculina comunal",
+  ocupacion_masc_com: "Ocupación masculina comunal",
+  n_adultos_mayores: "Adultos mayores en el hogar",
+  ing_mediano_masc_com: "Ingreso masculino comunal",
+  n_menores_6_17: "Menores de 6 a 17 en el hogar",
+};
+function chartImportancia() {
+  const svg = $("#c-importancia"); svg.innerHTML = "";
+  const items = DATA.importancia;
+  const W = 620, ML = 205, MR = 58, MT = 16, fila = 32;
+  const H = MT + items.length * fila + 30;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const max = Math.max(...items.map(i => i.importancia)) * 1.02;
+  const x = v => ML + (v / max) * (W - ML - MR);
+
+  items.forEach((it, i) => {
+    const y = MT + i * fila, terr = TERRITORIAL.includes(it.variable);
+    const col = terr ? "var(--accent-2)" : "var(--accent)";
+    const ancho = Math.max(x(it.importancia) - ML, 2);
+    // Extremo redondeado solo del lado del dato; el otro queda anclado al eje.
+    el("path", {
+      d: `M${ML},${y + 5} h${Math.max(ancho - 4, 0)} a4,4 0 0 1 4,4 v6
+          a4,4 0 0 1 -4,4 h${-Math.max(ancho - 4, 0)} z`,
+      fill: col
+    }, svg);
+    texto(svg, ML - 11, y + 17, NOMBRE_VAR[it.variable] || it.variable, "lbl",
+          { "text-anchor": "end" });
+    texto(svg, x(it.importancia) + 9, y + 17, num(it.importancia, 3), "val");
+
+    const hit = el("rect", { x: 0, y, width: W, height: fila, fill: "transparent" }, svg);
+    conectar(hit, `<b>${NOMBRE_VAR[it.variable] || it.variable}</b>
+      <span class="r">Importancia: ${num(it.importancia, 4)} ± ${num(it.sd, 4)}</span>
+      <span class="r">${terr ? "Contexto territorial" : "Atributo individual"}</span>`);
+  });
+  el("line", { x1: ML, x2: ML, y1: MT, y2: H - 26,
+               stroke: "var(--axis)", "stroke-width": 1 }, svg);
+  texto(svg, ML, H - 8, "Caída de AUC al permutar la variable", "axis-title");
+}
+
+/* ===================== 4. brecha vs pares ===================== */
+function chartBrecha() {
+  const svg = $("#c-brecha"); svg.innerHTML = "";
+  const W = 1040, H = 430, ML = 62, MR = 26, MT = 26, MB = 52;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const cs = DATA.comunas;
+  const bs = cs.map(c => c.brecha);
+  const bMax = Math.max(Math.abs(Math.min(...bs)), Math.max(...bs)) * 1.08;
+  const x = v => ML + (v / 100) * (W - ML - MR);
+  const y = v => MT + ((bMax - v) / (2 * bMax)) * (H - MT - MB);
+
+  for (let v = 0; v <= 100; v += 20) {
+    el("line", { x1: x(v), x2: x(v), y1: MT, y2: H - MB,
+                 stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, x(v), H - MB + 18, v, "tick", { "text-anchor": "middle" });
+  }
+  for (let v = -30; v <= 30; v += 10) {
+    if (Math.abs(v) > bMax) continue;
+    el("line", { x1: ML, x2: W - MR, y1: y(v), y2: y(v),
+                 stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    texto(svg, ML - 9, y(v) + 4, v === 0 ? "0" : firma(v), "tick", { "text-anchor": "end" });
+  }
+  el("line", { x1: ML, x2: W - MR, y1: y(0), y2: y(0),
+               stroke: "var(--ink-2)", "stroke-width": 2 }, svg);
+  const mx = mediana(cs.map(c => c.iaem));
+  el("line", { x1: x(mx), x2: x(mx), y1: MT, y2: H - MB, stroke: "var(--axis)",
+               "stroke-width": 1.5, "stroke-dasharray": "6 5" }, svg);
+  texto(svg, x(mx) + 7, MT + 13, "mediana nacional", "tick");
+
+  texto(svg, ML, H - 10, "IAEM absoluto (posición nacional)", "axis-title");
+  texto(svg, 15, MT + 4, "Brecha vs. sus 10 pares", "axis-title",
+        { transform: `rotate(-90 15 ${MT + 4})`, "text-anchor": "end" });
+  texto(svg, W - MR - 4, y(bMax * .82), "rinde MÁS que sus pares", "tick",
+        { "text-anchor": "end", fill: "var(--pos)" });
+  texto(svg, W - MR - 4, y(-bMax * .82), "rinde MENOS que sus pares", "tick",
+        { "text-anchor": "end", fill: "var(--neg)" });
+
+  cs.forEach(c => {
+    // Discordante = el ranking y el comparador dicen cosas distintas.
+    const disc = (c.iaem > mx && c.brecha < -2) || (c.iaem < mx && c.brecha > 2);
+    const col = c.brecha >= 0 ? "var(--pos)" : "var(--neg)";
+    const p = el("circle", { cx: x(c.iaem), cy: y(c.brecha), r: disc ? 5 : 3.6,
+                             fill: disc ? col : "var(--muted)",
+                             opacity: disc ? .82 : .38,
+                             stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    conectar(p, `<b>${c.nombre}</b><span class="r">${c.region}</span>
+      <span class="r">IAEM ${num(c.iaem, 1)} · mediana de sus pares ${num(c.med_pares, 1)}</span>
+      <span class="r">Brecha: <b style="color:${col}">${firma(c.brecha)}</b> puntos
+        (error propio ±${num(c.se, 1)})</span>
+      ${disc ? '<span class="r"><b>Caso discordante</b></span>' : ""}`);
+  });
+
+  const disc = cs.filter(c => (c.iaem > mx && c.brecha < -2) || (c.iaem < mx && c.brecha > 2));
+  $("#leg-brecha").innerHTML =
+    `<span><i style="background:var(--pos)"></i>Discordante — rinde sobre sus pares
+       pese a estar bajo la mediana nacional</span>
+     <span><i style="background:var(--neg)"></i>Discordante — rinde bajo sus pares
+       pese a estar sobre la mediana nacional</span>
+     <span><i style="background:var(--muted);opacity:.5"></i>Concordante con el ranking</span>
+     <span style="color:var(--muted)">${disc.length} casos discordantes
+       (${pct(disc.length / cs.length)})</span>`;
+}
+
+/* ===================== 4b. ficha de comuna ===================== */
+function ficha(nombre) {
+  const c = DATA.comunas.find(k =>
+    k.nombre.toLowerCase() === String(nombre).toLowerCase());
+  const cont = $("#ficha");
+  if (!c) { cont.innerHTML = ""; return; }
+
+  const brechaTxt = c.brecha < -2
+    ? `<span class="pill bad">${firma(c.brecha)} bajo sus pares</span>`
+    : c.brecha > 2
+      ? `<span class="pill good">${firma(c.brecha)} sobre sus pares</span>`
+      : `<span class="pill neu">en línea con sus pares (${firma(c.brecha)})</span>`;
+  const precTxt = { alta: "neu", media: "warn", baja: "bad" }[c.precision];
+
+  cont.innerHTML = `
+    <div style="margin-top:22px;padding-top:20px;border-top:1px solid var(--border)">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:baseline">
+        <h3 style="font-size:22px;margin:0">${c.nombre}</h3>
+        <span style="color:var(--ink-2);font-size:14px">${c.region}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+        <span class="pill neu">${TRAMO_LABEL[tramoKey(c.tramo)]}</span>
+        ${brechaTxt}
+        <span class="pill ${precTxt}">precisión ${c.precision}</span>
+        ${c.tramo === "medio" ? '<span class="pill warn">su intervalo cruza la mediana nacional: no se puede afirmar de qué lado está</span>' : ""}
+      </div>
+
+      <div class="ficha-grid">
+        <div>
+          <div style="font-size:44px;font-weight:660;letter-spacing:-.03em;line-height:1.05">
+            ${num(c.iaem, 1)}</div>
+          <div style="color:var(--ink-2);font-size:14px;margin-bottom:4px">
+            IAEM · intervalo del 95%: <b>${num(c.lo, 1)} a ${num(c.hi, 1)}</b></div>
+          <div style="color:var(--muted);font-size:13px;margin-bottom:16px">
+            Posición ${c.ranking} de 314 — pero recordá que ningún puesto contiguo
+            es distinguible del siguiente.</div>
+
+          <div class="stat-row"><span class="k">Participación laboral femenina</span>
+            <span class="v">${num(c.part, 1)}%</span></div>
+          <div class="stat-row"><span class="k">Mujeres con ingreso propio</span>
+            <span class="v">${num(c.ing, 1)}%</span></div>
+          <div class="stat-row"><span class="k">Escolaridad femenina</span>
+            <span class="v">${num(c.esc, 1)} años</span></div>
+          <div class="stat-row"><span class="k">Razón de ingreso M/H</span>
+            <span class="v">${num(c.paridad, 3)}</span></div>
+          <div class="stat-row"><span class="k">Ingreso mediano · mujeres</span>
+            <span class="v">${peso(c.ing_fem)}</span></div>
+          <div class="stat-row"><span class="k">Ingreso mediano · hombres</span>
+            <span class="v">${peso(c.ing_masc)}</span></div>
+          <div class="stat-row"><span class="k">Muestra</span>
+            <span class="v">${c.n.toLocaleString("es-CL")} personas · ${c.n_muj} mujeres 15–64</span></div>
+        </div>
+
+        <div>
+          <h4 style="margin:0 0 10px;font-size:15px">Frente a comunas de condiciones parecidas</h4>
+          <div class="stat-row"><span class="k">Mediana de sus 10 pares</span>
+            <span class="v">${num(c.med_pares, 1)}</span></div>
+          <div class="stat-row"><span class="k">Esta comuna</span>
+            <span class="v">${num(c.iaem, 1)}</span></div>
+          <div class="stat-row"><span class="k">Margen alcanzable</span>
+            <span class="v">${c.margen > 0.5 ? "+" + num(c.margen, 1) + " pts" : "—"}</span></div>
+          <div class="stat-row"><span class="k">Mayor brecha</span>
+            <span class="v" style="font-size:13px">${conAcentos(c.prioridad)}</span></div>
+
+          ${c.margen > 0.5 ? `<p style="color:var(--ink-2);font-size:13.5px;margin:14px 0 0">
+            Subir ${num(c.margen, 1)} puntos la pondría a la altura del 25% mejor de sus pares
+            (IAEM ${num(c.p75_pares, 1)}). No es una meta abstracta: son comunas de condiciones
+            equivalentes que ya lo lograron.</p>` : ""}
+
+          <h4 style="margin:20px 0 8px;font-size:15px">Referentes a mirar</h4>
+          <p style="color:var(--ink-2);font-size:13.5px;margin:0">${c.referentes}</p>
+
+          <h4 style="margin:18px 0 8px;font-size:15px">Grupo de comparación</h4>
+          <p style="color:var(--muted);font-size:12.5px;line-height:1.7;margin:0">
+            ${c.pares_lista}</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ===================== 5. silueta ===================== */
+function chartSilueta() {
+  const svg = $("#c-silueta"); svg.innerHTML = "";
+  const S = DATA.siluetas;
+  const W = 620, H = 300, ML = 52, MR = 24, MT = 26, MB = 48;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = k => ML + ((k - 2) / (S.length - 1)) * (W - ML - MR);
+  const y = v => H - MB - (v / 0.6) * (H - MT - MB);
+
+  [0, .2, .25, .4, .5, .6].forEach(v => {
+    const clave = v === .25 || v === .5;
+    el("line", { x1: ML, x2: W - MR, y1: y(v), y2: y(v),
+                 stroke: clave ? "var(--warn)" : "var(--grid)",
+                 "stroke-width": clave ? 1.5 : 1,
+                 "stroke-dasharray": clave ? "5 4" : null, opacity: clave ? .8 : 1 }, svg);
+    texto(svg, ML - 9, y(v) + 4, num(v, 2), "tick", { "text-anchor": "end" });
+  });
+  texto(svg, W - MR - 4, y(.5) - 7, "estructura clara", "tick",
+        { "text-anchor": "end", fill: "var(--warn)" });
+  texto(svg, W - MR - 4, y(.25) - 7, "prácticamente sin estructura", "tick",
+        { "text-anchor": "end", fill: "var(--warn)" });
+
+  const kElegido = DATA.comunas.reduce((m, c) => Math.max(m, c.grupo), 0) + 1;
+  const linea = S.map(s => `${x(s.k)},${y(s.silueta)}`).join(" ");
+  el("polyline", { points: linea, fill: "none", stroke: "var(--accent)",
+                   "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+
+  S.forEach(s => {
+    const sel = s.k === kElegido;
+    const p = el("circle", { cx: x(s.k), cy: y(s.silueta), r: sel ? 7 : 4.5,
+                             fill: sel ? "var(--accent)" : "var(--surface)",
+                             stroke: "var(--accent)", "stroke-width": 2 }, svg);
+    texto(svg, x(s.k), H - MB + 19, "k=" + s.k, "tick", { "text-anchor": "middle" });
+    if (sel) texto(svg, x(s.k), y(s.silueta) - 15, "k elegido", "val",
+                   { "text-anchor": "middle", "font-weight": 620, fill: "var(--ink)" });
+    conectar(p, `<b>k = ${s.k} grupos</b>
+      <span class="r">Silueta: ${num(s.silueta, 3)}</span>`);
+  });
+  texto(svg, ML, H - 8, "Número de grupos", "axis-title");
+
+  const elegida = S.find(s => s.k === kElegido);
+  $("#sil-k").textContent = num(elegida ? elegida.silueta : NaN, 3);
+}
+
+/* ===================== tablas ===================== */
+function tabla(nodo, cols, filas) {
+  nodo.innerHTML = `<table><thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead>
+    <tbody>${filas.map(f => `<tr>${f.map(v => `<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function tablas() {
+  tabla($("#tabla-ranking .table-scroll"),
+    ["Comuna", "Región", "IAEM", "IC 95%", "Tramo", "Error est.", "Muestra"],
+    DATA.comunas.map(c => [c.nombre, c.region, num(c.iaem, 1),
+      `${num(c.lo, 1)} – ${num(c.hi, 1)}`, tramoKey(c.tramo), num(c.se, 2),
+      c.n.toLocaleString("es-CL")]));
+
+  const fmtC = (v, f) => f === "peso" ? peso(v) : f === "pct" ? pct(v, 1) : num(v, 3);
+  tabla($("#tabla-cuartiles .table-scroll"),
+    ["Indicador", "Cuartil bajo (Q1)", "Cuartil alto (Q4)"],
+    DATA.cuartiles.map(r => [r.indicador, fmtC(r.q1, r.formato), fmtC(r.q4, r.formato)]));
+
+  tabla($("#tabla-robustez .table-scroll"),
+    ["Corte de los datos", "r", "IC 95%", "p", "n", "Varianza explicada"],
+    DATA.robustez.map(r => [r.corte, num(r.r, 3),
+      `${num(r.lo, 3)} – ${num(r.hi, 3)}`, num(r.p, 4), r.n, pct(r.r * r.r, 1)]));
+
+  tabla($("#tabla-ajuste .table-scroll"),
+    ["Condición estructural (ninguna mide a una mujer)", "r con IAEM crudo",
+     "R² individual", "r con IAEM ajustado"],
+    Object.keys(AJ.estructurales).map(v => {
+      const c = AJ.correlaciones[v];
+      return [AJ.estructurales[v], num(c.crudo, 3), pct(c.crudo * c.crudo, 0),
+              num(c.ajustado, 3)];
+    }));
+
+  const M = DATA.modelos;
+  $("#t-modelos").innerHTML =
+    `<thead><tr><th>Modelo</th><th>Gradient Boosting</th><th>Regresión logística</th></tr></thead>
+     <tbody>${M.map(m => `<tr><td>${m.modelo}</td><td>${num(m.boosting, 4)}</td>
+       <td>${num(m.logistica, 4)}</td></tr>`).join("")}</tbody>`;
+
+  const T = DATA.tipologias;
+  $("#t-tipologias").innerHTML =
+    `<thead><tr><th>Grupo</th><th>Comunas</th><th>IAEM</th><th>Participación</th>
+       <th>Escolaridad</th><th>Razón M/H</th></tr></thead>
+     <tbody>${T.map(t => `<tr><td>${t.grupo}</td><td>${t.comunas}</td>
+       <td>${num(t.IAEM, 1)}</td><td>${pct(t.participacion, 1)}</td>
+       <td>${num(t.escolaridad, 1)}</td><td>${num(t.razon_ingreso, 3)}</td></tr>`).join("")}</tbody>`;
+}
+
+/* ===================== textos derivados ===================== */
+/** Escribe en un span por id. Tolera que el span ya no exista: al reescribir
+ *  un párrafo es fácil borrar el marcador y dejar viva la asignación, y una
+ *  excepción acá cortaba en silencio todos los textos posteriores. */
+function txt(id, valor) {
+  const n = document.getElementById(id);
+  if (n) n.textContent = valor;
+  else console.warn(`[dashboard] falta el span #${id}`);
+}
+
+function textos() {
+  const cs = DATA.comunas;
+  txt("pares-tot", D.pares_tot);
+  txt("pares-dist", D.pares_dist === 0
+    ? "ninguno es estadísticamente distinguible del siguiente"
+    : D.pares_dist === 1
+      ? "solo 1 es estadísticamente distinguible del siguiente"
+      : `solo ${D.pares_dist} son estadísticamente distinguibles del siguiente`);
+  txt("brecha-sig", D.brecha_sig);
+  txt("iaem-min", num(Math.min(...cs.map(c => c.iaem)), 1));
+  txt("iaem-max", num(Math.max(...cs.map(c => c.iaem)), 1));
+
+  const g = DATA.robustez[0], dentro = DATA.robustez.find(r => r.corte.startsWith("DENTRO"));
+  txt("r-dentro", num(dentro.r, 3));
+  txt("r2-global", pct(g.r * g.r, 1));
+
+  const terr = DATA.importancia.filter(i => TERRITORIAL.includes(i.variable))
+    .reduce((s, i) => s + i.importancia, 0);
+  const tot = DATA.importancia.reduce((s, i) => s + i.importancia, 0);
+  txt("pct-terr", pct(terr / tot, 1));
+
+  txt("lim-nmin", D.n_min);
+  txt("lim-n100", D.bajo_100_muj);
+  txt("lim-ntot", D.comunas);
+
+  txt("a-dmd", num(D.dmd, 1));
+  txt("a-medio", D.tramo_medio);
+  txt("a-tot", D.comunas);
+  txt("fiab-aj", num(AJ.fiabilidad.ajustado, 3));
+  txt("fiab-ruido", pct(1 - AJ.fiabilidad.ajustado, 0));
+
+  txt("r2-estr", num(AJ.r2_estructural, 3));
+  const V = AJ.convergencia_variantes || {};
+  txt("conv-4", num(V["solo las 4 QUE YA USA el comparador"], 3));
+  txt("conv-2", num(V["solo las 2 que el comparador NO usa"], 3));
+  const RC = AJ.ruido_compartido || {};
+  txt("inflacion", num(RC.inflacion, 3));
+  txt("r2-corr", "R² ≈ " + num(RC.r2_corregido, 2));
+  txt("cuart-exacto", pct(AJ.formas.cuartil_exacto, 0));
+  txt("cuart-cercano", pct(AJ.formas.cuartil_cercano, 0));
+  txt("coinc-top", AJ.formas.coinc_top15);
+  txt("n-robustas", AJ.n_robustas);
+  txt("r-parad-aj", num(AJ.paradoja.ajustado_r, 3));
+  txt("p-parad-aj", num(AJ.paradoja.ajustado_p, 3));
+
+  txt("nota-paridad", `De hecho, ${D.paridad_exacta} comunas marcan exactamente 1,000: no es ` +
+    `paridad perfecta, es que ambas medianas caen en la misma cifra redonda. Peor aún: ` +
+    `${D.paridad_top3} comunas —el ${pct(D.paridad_top3 / D.comunas)} del país— comparten ` +
+    `solo tres valores (1,000 = 6/6; 0,8333 = 5/6; 0,9091 = 10/11). No se comporta como una ` +
+    `variable continua, sino como una escala de fracciones de sueldos redondos.`);
+
+  $("#lista-comunas").innerHTML =
+    cs.map(c => `<option value="${c.nombre}">`).join("");
+}
+
+/* ===================== interacción ===================== */
+$$("button.ctl[data-vista]").forEach(b => b.addEventListener("click", () => {
+  $$("button.ctl[data-vista]").forEach(o =>
+    o.setAttribute("aria-pressed", String(o === b)));
+  vistaRanking = b.dataset.vista;
+  chartRanking();
+}));
+
+$$("[data-tabla]").forEach(b => b.addEventListener("click", () => {
+  const t = $("#" + b.dataset.tabla);
+  const on = t.classList.toggle("on");
+  b.textContent = on ? "Ver gráfico" : "Ver tabla";
+}));
+
+$$("button.ctl[data-robusta]").forEach(b => b.addEventListener("click", () => {
+  $$("button.ctl[data-robusta]").forEach(o =>
+    o.setAttribute("aria-pressed", String(o === b)));
+  vistaRobusta = b.dataset.robusta;
+  chartRobustas();
+}));
+
+$("#buscar").addEventListener("input", e => ficha(e.target.value.trim()));
+
+/* ===================== arranque ===================== */
+function redibujar() {
+  chartRanking(); chartPrecision(); chartParadoja();
+  chartRobustez(); chartImportancia(); chartBrecha(); chartSilueta();
+  chartAjuste(); chartCrudoAjustado(); chartConvergencia();
+  chartFiabilidad(); chartRobustas();
+}
+kpis(); leyendaTramos(); redibujar(); tablas(); textos();
+ficha("Ñuñoa");
+
+let t;
+addEventListener("resize", () => { clearTimeout(t); t = setTimeout(redibujar, 180); });
+</script>
+</body>
+</html>
